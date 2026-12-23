@@ -18,6 +18,8 @@
     --accent:#2f5d50;
     --dot-left:#c2bcae;
     --dot-right:#2f5d50;
+    --green:#2c7350;
+    --struck:#a9a49a;
   }
   *{box-sizing:border-box;}
   html,body{height:100%;}
@@ -80,13 +82,20 @@
     top:0;
     z-index:5;
     display:flex;
-    align-items:center;
-    gap:10px;
+    flex-direction:column;
+    align-items:stretch;
+    gap:9px;
     padding:14px 18px;
     background:rgba(255,255,255,.94);
     -webkit-backdrop-filter:saturate(180%) blur(8px);
     backdrop-filter:saturate(180%) blur(8px);
     border-bottom:1px solid var(--line);
+  }
+  .head-line{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    min-width:0;
   }
   .pane-head .dot{
     width:7px;height:7px;border-radius:50%;flex:0 0 auto;
@@ -126,6 +135,43 @@
     line-height:1.2;
   }
   .pane-head button:hover{background:#f2f1ec;color:var(--ink);}
+  .legend{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px 16px;
+    font-size:11.5px;
+    color:var(--muted);
+    letter-spacing:.01em;
+  }
+  .legend .key{display:flex;align-items:center;gap:6px;}
+  .mark{
+    display:inline-block;
+    width:3px;height:14px;
+    border-radius:2px;
+    background:var(--green);
+    flex:0 0 auto;
+  }
+  .row > .mark{
+    position:absolute;
+    left:0;
+    top:50%;
+    transform:translateY(-50%);
+    height:16px;
+  }
+  .legend .mark{height:11px;}
+  .sw-strike{text-decoration:line-through;color:var(--struck);}
+  .row.chg .name{color:var(--green);}
+  .note{
+    flex:1 1 auto;
+    min-width:0;
+    font-size:11.5px;
+    line-height:1.35;
+    color:#9c968c;
+    overflow-wrap:anywhere;
+  }
+  .row.struck .name{text-decoration:line-through;color:var(--struck);}
+  .row.struck .tag{background:#f4f2ee;color:#a9a49a;}
+  .row.struck:hover{background:transparent;}
   .tree{
     flex:1 1 auto;
     min-height:0;
@@ -147,6 +193,7 @@
     min-height:30px;
     font-size:14px;
     line-height:1.45;
+    position:relative;
   }
   .row:hover{background:var(--hover);}
   .guide{
@@ -170,7 +217,16 @@
   .icon svg{width:17px;height:17px;display:block;}
   .icon.folder svg{color:var(--folder);}
   .icon.file svg{color:var(--file);}
+  .label{
+    flex:1 1 auto;
+    min-width:0;
+    display:flex;
+    align-items:baseline;
+    flex-wrap:wrap;
+    gap:2px 8px;
+  }
   .name{
+    min-width:0;
     overflow-wrap:anywhere;
     word-break:break-word;
     padding:1px 0;
@@ -199,11 +255,13 @@
     header.top{flex-direction:column;gap:4px;padding-bottom:14px;}
     .panes{display:block;padding-bottom:8px;}
     .pane{max-height:76vh;margin-bottom:14px;}
-    .pane-head{position:sticky;top:0;flex-wrap:wrap;gap:8px 10px;padding:12px 14px;}
+    .pane-head{position:sticky;top:0;gap:8px;padding:12px 14px;}
+    .head-line{flex-wrap:wrap;gap:6px 10px;}
     .pane-head .count{display:none;}
     .pane-head button{padding:5px 8px;}
-    .tree{max-height:calc(76vh - 49px);padding:8px 8px 22px;}
+    .tree{max-height:calc(76vh - 80px);padding:8px 8px 22px;}
     .row{font-size:13.5px;}
+    .note{flex:1 1 100%;}
   }
 </style>
 </head>
@@ -217,26 +275,34 @@
   <div class="panes">
     <section class="pane left">
       <div class="pane-head">
-        <span class="dot"></span>
-        <h2>Current structure</h2>
-        <span class="count">13 top-level folders · 295 folders · 759 files</span>
-        <span class="tools">
-          <button type="button" data-act="expand">Expand all</button>
-          <button type="button" data-act="collapse">Collapse all</button>
-        </span>
+        <div class="head-line">
+          <span class="dot"></span>
+          <h2>Current structure</h2>
+          <span class="count">13 top-level folders · 295 folders · 759 files</span>
+          <span class="tools">
+            <button type="button" data-act="expand">Expand all</button>
+            <button type="button" data-act="collapse">Collapse all</button>
+          </span>
+        </div>
       </div>
       <div class="tree" id="tree-left" role="tree" aria-label="Current structure"></div>
     </section>
 
     <section class="pane right">
       <div class="pane-head">
-        <span class="dot"></span>
-        <h2>Proposed structure</h2>
-        <span class="count">Country, concept, stage</span>
-        <span class="tools">
-          <button type="button" data-act="expand">Expand all</button>
-          <button type="button" data-act="collapse">Collapse all</button>
-        </span>
+        <div class="head-line">
+          <span class="dot"></span>
+          <h2>Proposed structure</h2>
+          <span class="count">Country, concept, stage</span>
+          <span class="tools">
+            <button type="button" data-act="expand">Expand all</button>
+            <button type="button" data-act="collapse">Collapse all</button>
+          </span>
+        </div>
+        <div class="legend">
+          <span class="key"><span class="mark"></span>New, moved or renamed</span>
+          <span class="key"><span class="sw-strike">Removed</span></span>
+        </div>
       </div>
       <div class="tree" id="tree-right" role="tree" aria-label="Proposed structure"></div>
     </section>
@@ -570,6 +636,15 @@
     if (open) c.o = true;
     return c;
   };
+  /* change marks: m = differs from today, from = short origin note */
+  var chg = function (node, note) {
+    node.m = 1;
+    if (note) node.from = note;
+    return node;
+  };
+  var C = function (n, note) { return chg(F(n, stages()), note); };
+  var N = function (n, kids) { return chg(F(n, kids)); };
+  var X = function (n, t) { return { k: "x", n: n, t: t || "removed" }; };
 
   var proposed = F("Expomakers", [
 
@@ -586,32 +661,46 @@
       concept("001-02-Mexico Concept 2 (Resiliencia)"),
       concept("001-03-Mexico Concept 3 (Entre Alas)"),
       concept("001-04-Mexico Concept 4 (The Living Pavilion)"),
-      concept("001-05-Mexico Concept 5 (Between Two Horizons)")
+      concept("001-05-Mexico Concept 5 (Between Two Horizons)"),
+      X("TUNISIA — Between Two Horizons", "moved to 011-Tunisia"),
+      X("DRAFTS", "removed"),
+      X("All Mexico video", "removed")
     ]),
 
     F("002-Bahrain", [
-      concept("002-01-Bahrain Concept 1 (Between Two Horizons)"),
-      concept("002-02-Bahrain Concept 2 (The Agave)"),
-      concept("002-04-Bahrain Concept 4 (The Continuum - Where Two Waters Meet)")
+      C("002-01-Bahrain Concept 1 (Between Two Horizons)", "was: 002-01-Bahrain Concept 1(Between Two Horizons)"),
+      C("002-02-Bahrain Concept 2 (The Agave)", "was: 002-02-Bahrain Concept 2(The Agave )"),
+      C("002-04-Bahrain Concept 4 (The Continuum - Where Two Waters Meet)", "from 005-Oman Concept 4 / البحرين"),
+      X("002-03-Bahrain Concept 3", "removed"),
+      X("Bahrain vids", "removed")
     ]),
 
     F("003-Sweden", [
       concept("003-01-Sweden Concept 1 (Samklang)"),
-      concept("003-02-Sweden Concept 2 (Between Two Horizons)"),
+      C("003-02-Sweden Concept 2 (Between Two Horizons)", "was: 003-02-Sweden Concept 2 ( Between Two Horizons)"),
       concept("003-03-Sweden Concept 3 (The Living Future)"),
-      concept("003-04-Sweden Concept 4 (The Open Ground)")
+      C("003-04-Sweden Concept 4 (The Open Ground)", "was: The open ground")
     ]),
 
     F("004-Kuwait", [
-      concept("004-01-Kuwait Concept 1 (Between Two Horizons)"),
-      concept("004-02-Kuwait Concept 2 (The Agave)"),
+      C("004-01-Kuwait Concept 1 (Between Two Horizons)", "was: 004-01-Kuwait Concept ( between two horizons )"),
+      C("004-02-Kuwait Concept 2 (The Agave)", "was: 004-02-Kuwait Concept 2( the agave)"),
       concept("004-03-Kuwait Concept 3"),
-      concept("004-04-Kuwait Concept 4")
+      concept("004-04-Kuwait Concept 4"),
+      X("DRAFTS", "removed")
     ]),
 
     F("005-Oman", [
-      concept("005-01-Oman Concept 1 (Between Two Horizons)"),
-      concept("005-04-Oman Concept 4")
+      C("005-01-Oman Concept 1 (Between Two Horizons)", "was: 005-01-Oman Concept ( between two horizons )"),
+      F("005-04-Oman Concept 4", stages().concat([
+        X("البحرين", "moved to 002-04"),
+        X("قطر", "moved to 009-02")
+      ])),
+      X("005-02-Oman Concept 2", "removed"),
+      X("005-03-Oman Concept 3", "removed"),
+      X("All videos", "removed"),
+      X("Final Compressed", "removed"),
+      X("DRAFTS", "removed")
     ]),
 
     F("006-Finland", [
@@ -622,28 +711,32 @@
       concept("007-01-Austria Concept 1")
     ]),
 
-    F("008-Morocco", [
-      concept("008-04-Morocco Concept 4 (الفناء المنسوج)")
+    N("008-Morocco", [
+      C("008-04-Morocco Concept 4 (الفناء المنسوج)", "from MOROCCO — Concept 4 — الفناء المنسوج")
     ]),
 
-    F("009-Qatar", [
-      concept("009-01-Qatar Concept 1 (The Falcon Wing)"),
-      concept("009-02-Qatar Concept 2 (The Continuum)")
+    N("009-Qatar", [
+      C("009-01-Qatar Concept 1 (The Falcon Wing)", "from Qatar - Falcon Wing"),
+      C("009-02-Qatar Concept 2 (The Continuum)", "from 005-Oman Concept 4 / قطر")
     ]),
 
-    F("010-Jordan", [
-      concept("010-01-Jordan Concept 1 (Multaqa)")
+    N("010-Jordan", [
+      C("010-01-Jordan Concept 1 (Multaqa)", "from JORDAN — MULTAQA — Updated Remix V01")
     ]),
 
-    F("011-Tunisia", [
-      concept("011-01-Tunisia Concept 1 (Between Two Horizons)")
+    N("011-Tunisia", [
+      C("011-01-Tunisia Concept 1 (Between Two Horizons)", "from 001-Mexico / TUNISIA — Between Two Horizons")
     ]),
 
     F("Gas Egypt", [
-      F("Videos", [ FILE("finalo.mp4") ], "3 videos")
+      chg(F("Videos", [ chg(FILE("finalo.mp4"), "was loose in Gas Egypt") ], "3 videos"), "was: new vid")
     ], "separate project"),
 
-    F("Brochures", [], "9 PDFs")
+    F("Brochures", [], "9 PDFs"),
+
+    X("JORDAN — MULTAQA — Updated Remix V01", "moved to 010-Jordan"),
+    X("MOROCCO — Concept 4 — الفناء المنسوج", "moved to 008-Morocco"),
+    X("Qatar - Falcon Wing", "moved to 009-Qatar")
 
   ]);
 
@@ -656,19 +749,22 @@
 
   function render(node, depth, openDepth) {
     var isGhost = node.k === "g";
+    var isStruck = node.k === "x";
     var isFile = node.k === "f";
+    var isChg = node.m === 1 && !isStruck;
     var kids = node.c || [];
     var hasKids = kids.length > 0;
 
     var row = document.createElement("div");
-    row.className = "row" + (isGhost ? " ghost" : "") + (depth === 0 ? " root" : "");
+    row.className = "row" + (isGhost ? " ghost" : "") + (isStruck ? " struck" : "") +
+      (isChg ? " chg" : "") + (depth === 0 ? " root" : "");
 
     var guide = document.createElement("span");
     guide.className = "guide";
     guide.style.width = (depth * 18) + "px";
     row.appendChild(guide);
 
-    if (!isGhost && hasKids) {
+    if (!isGhost && !isStruck && hasKids) {
       var twist = document.createElement("button");
       twist.type = "button";
       twist.className = "twist";
@@ -681,7 +777,14 @@
       row.appendChild(sp);
     }
 
-    if (!isGhost) {
+    if (isChg) {
+      var mk = document.createElement("span");
+      mk.className = "mark";
+      mk.setAttribute("aria-hidden", "true");
+      row.appendChild(mk);
+    }
+
+    if (!isGhost && !isStruck) {
       var ic = document.createElement("span");
       ic.className = "icon " + (isFile ? "file" : "folder");
       ic.innerHTML = isFile ? SVG.file : SVG.folder;
@@ -691,16 +794,28 @@
     var name = document.createElement("span");
     name.className = "name";
     name.textContent = node.n;
-    row.appendChild(name);
+
+    var label = document.createElement("span");
+    label.className = "label";
+    label.appendChild(name);
+
+    if (node.from) {
+      var note = document.createElement("span");
+      note.className = "note";
+      note.textContent = node.from;
+      label.appendChild(note);
+    }
 
     if (node.t) {
       var tag = document.createElement("span");
       tag.className = "tag";
       tag.textContent = node.t;
-      row.appendChild(tag);
+      label.appendChild(tag);
     }
 
-    if (!hasKids || isGhost) return row;
+    row.appendChild(label);
+
+    if (!hasKids || isGhost || isStruck) return row;
 
     var wrap = document.createElement("div");
     wrap.appendChild(row);
