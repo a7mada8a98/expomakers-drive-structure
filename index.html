@@ -159,7 +159,7 @@
     height:16px;
   }
   .legend .mark{height:11px;}
-  .sw-strike{text-decoration:line-through;color:var(--struck);}
+  .sw-strike{text-decoration:line-through;color:#8d887e;}
   .row.chg .name{color:var(--green);}
   .note{
     flex:1 1 auto;
@@ -301,7 +301,7 @@
         </div>
         <div class="legend">
           <span class="key"><span class="mark"></span>New, moved or renamed</span>
-          <span class="key"><span class="sw-strike">Removed</span></span>
+          <span class="key"><span class="sw-strike">No longer in the tree</span></span>
         </div>
       </div>
       <div class="tree" id="tree-right" role="tree" aria-label="Proposed structure"></div>
@@ -671,8 +671,9 @@
       C("002-01-Bahrain Concept 1 (Between Two Horizons)", "was: 002-01-Bahrain Concept 1(Between Two Horizons)"),
       C("002-02-Bahrain Concept 2 (The Agave)", "was: 002-02-Bahrain Concept 2(The Agave )"),
       C("002-04-Bahrain Concept 4 (The Continuum - Where Two Waters Meet)", "from 005-Oman Concept 4 / البحرين"),
-      X("002-03-Bahrain Concept 3", "removed"),
-      X("Bahrain vids", "removed")
+      X("002-03-Bahrain Concept 3", "empty"),
+      X("Bahrain vids", "removed"),
+      X("The pearl", "empty")
     ]),
 
     F("003-Sweden", [
@@ -687,7 +688,7 @@
       C("004-02-Kuwait Concept 2 (The Agave)", "was: 004-02-Kuwait Concept 2( the agave)"),
       concept("004-03-Kuwait Concept 3"),
       concept("004-04-Kuwait Concept 4"),
-      X("DRAFTS", "removed")
+      X("DRAFTS", "empty")
     ]),
 
     F("005-Oman", [
@@ -696,11 +697,11 @@
         X("البحرين", "moved to 002-04"),
         X("قطر", "moved to 009-02")
       ])),
-      X("005-02-Oman Concept 2", "removed"),
-      X("005-03-Oman Concept 3", "removed"),
+      X("005-02-Oman Concept 2", "empty"),
+      X("005-03-Oman Concept 3", "empty"),
       X("All videos", "removed"),
       X("Final Compressed", "removed"),
-      X("DRAFTS", "removed")
+      X("DRAFTS", "empty")
     ]),
 
     F("006-Finland", [
@@ -712,7 +713,9 @@
     ]),
 
     N("008-Morocco", [
-      C("008-04-Morocco Concept 4 (الفناء المنسوج)", "from MOROCCO — Concept 4 — الفناء المنسوج")
+      chg(F("008-04-Morocco Concept 4 (الفناء المنسوج)", stages().concat([
+        X("R02 — الفناء والحرفة والأرض — النسخة الحالية", "removed")
+      ])), "from MOROCCO — Concept 4 — الفناء المنسوج")
     ]),
 
     N("009-Qatar", [
