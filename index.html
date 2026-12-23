@@ -15,11 +15,9 @@
     --hover:#f5f4f0;
     --folder:#b07d3a;
     --file:#9aa0a8;
-    --accent:#2f5d50;
-    --dot-left:#c2bcae;
-    --dot-right:#2f5d50;
-    --green:#2c7350;
-    --struck:#a9a49a;
+    --mark:#b3352b;
+    --dot-left:#b9b3a6;
+    --dot-right:#b9b3a6;
   }
   *{box-sizing:border-box;}
   html,body{height:100%;}
@@ -148,7 +146,7 @@
     display:inline-block;
     width:3px;height:14px;
     border-radius:2px;
-    background:var(--green);
+    background:var(--mark);
     flex:0 0 auto;
   }
   .row > .mark{
@@ -159,19 +157,6 @@
     height:16px;
   }
   .legend .mark{height:11px;}
-  .sw-strike{text-decoration:line-through;color:#8d887e;}
-  .row.chg .name{color:var(--green);}
-  .note{
-    flex:1 1 auto;
-    min-width:0;
-    font-size:11.5px;
-    line-height:1.35;
-    color:#9c968c;
-    overflow-wrap:anywhere;
-  }
-  .row.struck .name{text-decoration:line-through;color:var(--struck);}
-  .row.struck .tag{background:#f4f2ee;color:#a9a49a;}
-  .row.struck:hover{background:transparent;}
   .tree{
     flex:1 1 auto;
     min-height:0;
@@ -241,6 +226,17 @@
     letter-spacing:.01em;
     white-space:nowrap;
   }
+  .legend .tag{font-size:10.5px;padding:0 6px;}
+  .row.chg .name{color:var(--mark);}
+  .note{
+    flex:1 1 auto;
+    min-width:0;
+    font-size:11.5px;
+    line-height:1.35;
+    color:#9c968c;
+    overflow-wrap:anywhere;
+  }
+  .row.struck .name{text-decoration:line-through;color:#a9a49a;}
   .row.ghost{
     color:var(--muted);
     font-size:12.5px;
@@ -284,6 +280,10 @@
             <button type="button" data-act="collapse">Collapse all</button>
           </span>
         </div>
+        <div class="legend">
+          <span class="key"><span class="mark"></span>Changes in the proposal</span>
+          <span class="key"><span class="tag">empty</span>Empty today</span>
+        </div>
       </div>
       <div class="tree" id="tree-left" role="tree" aria-label="Current structure"></div>
     </section>
@@ -299,10 +299,6 @@
             <button type="button" data-act="collapse">Collapse all</button>
           </span>
         </div>
-        <div class="legend">
-          <span class="key"><span class="mark"></span>New, moved or renamed</span>
-          <span class="key"><span class="sw-strike">No longer in the tree</span></span>
-        </div>
       </div>
       <div class="tree" id="tree-right" role="tree" aria-label="Proposed structure"></div>
     </section>
@@ -316,6 +312,12 @@
   var F = function (n, c, t) { return { n: n, c: c || [], t: t || "" }; };
   var G = function (n) { return { k: "g", n: n }; };
   var FILE = function (n) { return { k: "f", n: n }; };
+  /* a folder that changes in the proposal: red bar + forward note */
+  var chg = function (node, note) {
+    node.m = 1;
+    if (note) node.from = note;
+    return node;
+  };
 
   /* ---------- current structure ---------- */
   var current = F("Expomakers", [
@@ -408,8 +410,8 @@
         F("001-05-07 - Final Post Production", [], "empty"),
         F("Drafts", [], "empty")
       ]),
-      F("All Mexico video", [ F("final compressed") ]),
-      F("DRAFTS", [
+      chg(F("All Mexico video", [ F("final compressed") ]), "to be removed"),
+      chg(F("DRAFTS", [
         F("Concept 1 (Resiliencia)", [
           F("Concept Board"),
           F("Drafts", [], "empty"),
@@ -437,14 +439,14 @@
         ]),
         F("Introduction", [], "empty"),
         F("Planting Palette", [], "empty")
-      ]),
-      F("TUNISIA — Between Two Horizons", [
+      ]), "to be removed"),
+      chg(F("TUNISIA — Between Two Horizons", [
         F("Tunisia — Jasmine Exterior v2")
-      ])
+      ]), "to be moved to 011-Tunisia / 011-01-Tunisia Concept 1")
     ]),
 
     F("002-Bahrain", [
-      F("002-01-Bahrain Concept 1(Between Two Horizons)", [
+      chg(F("002-01-Bahrain Concept 1(Between Two Horizons)", [
         F("002-01-01 - Concept Board"),
         F("002-01-02 - Zoning and Plans"),
         F("002-01-03 - Exterior Renders"),
@@ -453,8 +455,8 @@
         F("002-01-06 - Video", [], "empty"),
         F("002-01-07 - Final Post Production", [], "empty"),
         F("Drafts", [], "empty")
-      ]),
-      F("002-02-Bahrain Concept 2(The Agave )", [
+      ]), "to be renamed 002-01-Bahrain Concept 1 (Between Two Horizons)"),
+      chg(F("002-02-Bahrain Concept 2(The Agave )", [
         F("002-02-01 - Concept Board", [], "empty"),
         F("002-02-02 - Zoning and Plans", [], "empty"),
         F("002-02-03 - Exterior Renders"),
@@ -463,10 +465,10 @@
         F("002-02-06 - Video", [], "empty"),
         F("002-02-07 - Final Post Production", [], "empty"),
         F("Drafts", [], "empty")
-      ]),
-      F("002-03-Bahrain Concept 3", [ G("8 stage folders, all empty") ]),
-      F("Bahrain vids"),
-      F("The pearl", [], "empty")
+      ]), "to be renamed 002-02-Bahrain Concept 2 (The Agave)"),
+      chg(F("002-03-Bahrain Concept 3", [ G("8 stage folders, all empty") ]), "empty, to be removed"),
+      chg(F("Bahrain vids"), "to be removed"),
+      chg(F("The pearl"), "empty, to be removed")
     ]),
 
     F("003-Sweden", [
@@ -482,7 +484,7 @@
           F("Sweden", [ F("Concept 1", [ G("more folders inside") ]) ])
         ])
       ]),
-      F("003-02-Sweden Concept 2 ( Between Two Horizons)", [
+      chg(F("003-02-Sweden Concept 2 ( Between Two Horizons)", [
         F("003-02-01- Concept Board", [], "empty"),
         F("003-02-02 - Zoning and Plans"),
         F("003-02-03 - Exterior Renders", [], "empty"),
@@ -491,12 +493,12 @@
         F("003-02-06 - Video", [], "empty"),
         F("003-02-07 - Final Post Production", [], "empty"),
         F("Drafts", [], "empty")
-      ]),
+      ]), "to be renamed 003-02-Sweden Concept 2 (Between Two Horizons)"),
       F("003-03-Sweden Concept 3 (The Living Future)", [
         F("003-03-01- Concept Board"),
         F("003-03-02 - Zoning and Plans")
       ]),
-      F("The open ground", [
+      chg(F("The open ground", [
         F("003-04-01 - Concept Board"),
         F("003-04-02 - Zoning and Plans"),
         F("003-04-03 - Exterior Renders"),
@@ -511,11 +513,11 @@
         F("003-04-07 - Final Post Production", [], "empty"),
         F("draft 1"),
         F("Drafts")
-      ])
+      ]), "to be renamed 003-04-Sweden Concept 4 (The Open Ground)")
     ]),
 
     F("004-Kuwait", [
-      F("004-01-Kuwait Concept ( between two horizons )", [
+      chg(F("004-01-Kuwait Concept ( between two horizons )", [
         F("004-01-01 - Concept Board", [], "empty"),
         F("004-01-02 - Zoning and Plans"),
         F("004-01-03 - Exterior Renders", [], "empty"),
@@ -524,8 +526,8 @@
         F("004-01-06 - Video", [], "empty"),
         F("004-01-07 - Final Post Production", [], "empty"),
         F("Drafts", [], "empty")
-      ]),
-      F("004-02-Kuwait Concept 2( the agave)", [ G("8 stage folders, all empty") ]),
+      ]), "to be renamed 004-01-Kuwait Concept 1 (Between Two Horizons)"),
+      chg(F("004-02-Kuwait Concept 2( the agave)", [ G("8 stage folders, all empty") ]), "to be renamed 004-02-Kuwait Concept 2 (The Agave)"),
       F("004-03-Kuwait Concept 3", [
         F("004-03-01 - Concept Board"),
         F("004-03-02 - Zoning and Plans"),
@@ -542,11 +544,11 @@
         F("004-04-03 - Exterior Renders", [ F("Draft") ]),
         F("004-04-04 - Interior Shots")
       ]),
-      F("DRAFTS", [], "empty")
+      chg(F("DRAFTS"), "empty, to be removed")
     ]),
 
     F("005-Oman", [
-      F("005-01-Oman Concept ( between two horizons )", [
+      chg(F("005-01-Oman Concept ( between two horizons )", [
         F("005-01-01 - Concept Board", [], "empty"),
         F("005-01-02 - Zoning and Plans"),
         F("005-01-03 - Exterior Renders", [], "empty"),
@@ -555,29 +557,29 @@
         F("005-01-06 - Video", [], "empty"),
         F("005-01-07 - Final Post Production", [], "empty"),
         F("Drafts", [], "empty")
-      ]),
-      F("005-02-Oman Concept 2", [ G("8 stage folders, all empty") ]),
-      F("005-03-Oman Concept 3", [ G("8 stage folders, all empty") ]),
+      ]), "to be renamed 005-01-Oman Concept 1 (Between Two Horizons)"),
+      chg(F("005-02-Oman Concept 2", [ G("8 stage folders, all empty") ]), "empty, to be removed"),
+      chg(F("005-03-Oman Concept 3", [ G("8 stage folders, all empty") ]), "empty, to be removed"),
       F("005-04-Oman Concept 4", [
         F("005-04-02-Zoning and Plans"),
         F("005-04-03 - Exterior Renders"),
         F("005-04-04-Interior Shots"),
-        F("البحرين", [
+        chg(F("البحرين", [
           F("Concept Board"),
           F("Exterior"),
           F("Interior"),
           F("Plans")
-        ]),
-        F("قطر", [
+        ]), "to be moved to 002-04-Bahrain Concept 4 (The Continuum - Where Two Waters Meet)"),
+        chg(F("قطر", [
           F("Concept Board and Generation"),
           F("Exterior"),
           F("Interior"),
           F("Plans")
-        ])
+        ]), "to be moved to 009-02-Qatar Concept 2 (The Continuum)")
       ]),
-      F("All videos"),
-      F("DRAFTS", [], "empty"),
-      F("Final Compressed", [ F("v2") ])
+      chg(F("All videos"), "to be removed"),
+      chg(F("DRAFTS"), "empty, to be removed"),
+      chg(F("Final Compressed", [ F("v2") ]), "to be removed")
     ]),
 
     F("006-Finland", [
@@ -600,23 +602,25 @@
 
     F("Brochures", [], "9 PDFs"),
 
-    F("Gas Egypt", [ F("new vid") ]),
+    F("Gas Egypt", [
+      chg(F("new vid"), "to be renamed Videos")
+    ]),
 
-    F("JORDAN — MULTAQA — Updated Remix V01"),
+    chg(F("JORDAN — MULTAQA — Updated Remix V01"), "to be moved to 010-Jordan / 010-01-Jordan Concept 1 (Multaqa)"),
 
-    F("MOROCCO — Concept 4 — الفناء المنسوج", [
+    chg(F("MOROCCO — Concept 4 — الفناء المنسوج", [
       F("01_Concept_and_Identity"),
       F("02_Exterior_Renders"),
       F("03_Interior_Design"),
       F("04_Zoning_and_Plans"),
       F("05_Materials_and_Patterns"),
-      F("R02 — الفناء والحرفة والأرض — النسخة الحالية")
-    ]),
+      chg(F("R02 — الفناء والحرفة والأرض — النسخة الحالية"), "to be removed")
+    ]), "to be moved to 008-Morocco / 008-04-Morocco Concept 4 (الفناء المنسوج)"),
 
-    F("Qatar - Falcon Wing", [
+    chg(F("Qatar - Falcon Wing", [
       F("01 - Exterior"),
       F("02 - Interior")
-    ])
+    ]), "to be moved to 009-Qatar / 009-01-Qatar Concept 1 (The Falcon Wing)")
 
   ]);
 
@@ -636,15 +640,6 @@
     if (open) c.o = true;
     return c;
   };
-  /* change marks: m = differs from today, from = short origin note */
-  var chg = function (node, note) {
-    node.m = 1;
-    if (note) node.from = note;
-    return node;
-  };
-  var C = function (n, note) { return chg(F(n, stages()), note); };
-  var N = function (n, kids) { return chg(F(n, kids)); };
-  var X = function (n, t) { return { k: "x", n: n, t: t || "removed" }; };
 
   var proposed = F("Expomakers", [
 
@@ -661,47 +656,32 @@
       concept("001-02-Mexico Concept 2 (Resiliencia)"),
       concept("001-03-Mexico Concept 3 (Entre Alas)"),
       concept("001-04-Mexico Concept 4 (The Living Pavilion)"),
-      concept("001-05-Mexico Concept 5 (Between Two Horizons)"),
-      X("TUNISIA — Between Two Horizons", "moved to 011-Tunisia"),
-      X("DRAFTS", "removed"),
-      X("All Mexico video", "removed")
+      concept("001-05-Mexico Concept 5 (Between Two Horizons)")
     ]),
 
     F("002-Bahrain", [
-      C("002-01-Bahrain Concept 1 (Between Two Horizons)", "was: 002-01-Bahrain Concept 1(Between Two Horizons)"),
-      C("002-02-Bahrain Concept 2 (The Agave)", "was: 002-02-Bahrain Concept 2(The Agave )"),
-      C("002-04-Bahrain Concept 4 (The Continuum - Where Two Waters Meet)", "from 005-Oman Concept 4 / البحرين"),
-      X("002-03-Bahrain Concept 3", "empty"),
-      X("Bahrain vids", "removed"),
-      X("The pearl", "empty")
+      concept("002-01-Bahrain Concept 1 (Between Two Horizons)"),
+      concept("002-02-Bahrain Concept 2 (The Agave)"),
+      concept("002-04-Bahrain Concept 4 (The Continuum - Where Two Waters Meet)")
     ]),
 
     F("003-Sweden", [
       concept("003-01-Sweden Concept 1 (Samklang)"),
-      C("003-02-Sweden Concept 2 (Between Two Horizons)", "was: 003-02-Sweden Concept 2 ( Between Two Horizons)"),
+      concept("003-02-Sweden Concept 2 (Between Two Horizons)"),
       concept("003-03-Sweden Concept 3 (The Living Future)"),
-      C("003-04-Sweden Concept 4 (The Open Ground)", "was: The open ground")
+      concept("003-04-Sweden Concept 4 (The Open Ground)")
     ]),
 
     F("004-Kuwait", [
-      C("004-01-Kuwait Concept 1 (Between Two Horizons)", "was: 004-01-Kuwait Concept ( between two horizons )"),
-      C("004-02-Kuwait Concept 2 (The Agave)", "was: 004-02-Kuwait Concept 2( the agave)"),
+      concept("004-01-Kuwait Concept 1 (Between Two Horizons)"),
+      concept("004-02-Kuwait Concept 2 (The Agave)"),
       concept("004-03-Kuwait Concept 3"),
-      concept("004-04-Kuwait Concept 4"),
-      X("DRAFTS", "empty")
+      concept("004-04-Kuwait Concept 4")
     ]),
 
     F("005-Oman", [
-      C("005-01-Oman Concept 1 (Between Two Horizons)", "was: 005-01-Oman Concept ( between two horizons )"),
-      F("005-04-Oman Concept 4", stages().concat([
-        X("البحرين", "moved to 002-04"),
-        X("قطر", "moved to 009-02")
-      ])),
-      X("005-02-Oman Concept 2", "empty"),
-      X("005-03-Oman Concept 3", "empty"),
-      X("All videos", "removed"),
-      X("Final Compressed", "removed"),
-      X("DRAFTS", "empty")
+      concept("005-01-Oman Concept 1 (Between Two Horizons)"),
+      concept("005-04-Oman Concept 4")
     ]),
 
     F("006-Finland", [
@@ -712,34 +692,28 @@
       concept("007-01-Austria Concept 1")
     ]),
 
-    N("008-Morocco", [
-      chg(F("008-04-Morocco Concept 4 (الفناء المنسوج)", stages().concat([
-        X("R02 — الفناء والحرفة والأرض — النسخة الحالية", "removed")
-      ])), "from MOROCCO — Concept 4 — الفناء المنسوج")
+    F("008-Morocco", [
+      concept("008-04-Morocco Concept 4 (الفناء المنسوج)")
     ]),
 
-    N("009-Qatar", [
-      C("009-01-Qatar Concept 1 (The Falcon Wing)", "from Qatar - Falcon Wing"),
-      C("009-02-Qatar Concept 2 (The Continuum)", "from 005-Oman Concept 4 / قطر")
+    F("009-Qatar", [
+      concept("009-01-Qatar Concept 1 (The Falcon Wing)"),
+      concept("009-02-Qatar Concept 2 (The Continuum)")
     ]),
 
-    N("010-Jordan", [
-      C("010-01-Jordan Concept 1 (Multaqa)", "from JORDAN — MULTAQA — Updated Remix V01")
+    F("010-Jordan", [
+      concept("010-01-Jordan Concept 1 (Multaqa)")
     ]),
 
-    N("011-Tunisia", [
-      C("011-01-Tunisia Concept 1 (Between Two Horizons)", "from 001-Mexico / TUNISIA — Between Two Horizons")
+    F("011-Tunisia", [
+      concept("011-01-Tunisia Concept 1 (Between Two Horizons)")
     ]),
 
     F("Gas Egypt", [
-      chg(F("Videos", [ chg(FILE("finalo.mp4"), "was loose in Gas Egypt") ], "3 videos"), "was: new vid")
+      F("Videos", [ FILE("finalo.mp4") ], "3 videos")
     ], "separate project"),
 
-    F("Brochures", [], "9 PDFs"),
-
-    X("JORDAN — MULTAQA — Updated Remix V01", "moved to 010-Jordan"),
-    X("MOROCCO — Concept 4 — الفناء المنسوج", "moved to 008-Morocco"),
-    X("Qatar - Falcon Wing", "moved to 009-Qatar")
+    F("Brochures", [], "9 PDFs")
 
   ]);
 
@@ -752,22 +726,21 @@
 
   function render(node, depth, openDepth) {
     var isGhost = node.k === "g";
-    var isStruck = node.k === "x";
     var isFile = node.k === "f";
-    var isChg = node.m === 1 && !isStruck;
+    var isChg = node.m === 1;
     var kids = node.c || [];
     var hasKids = kids.length > 0;
 
     var row = document.createElement("div");
-    row.className = "row" + (isGhost ? " ghost" : "") + (isStruck ? " struck" : "") +
-      (isChg ? " chg" : "") + (depth === 0 ? " root" : "");
+    row.className = "row" + (isGhost ? " ghost" : "") + (isChg ? " chg" : "") +
+      (depth === 0 ? " root" : "");
 
     var guide = document.createElement("span");
     guide.className = "guide";
     guide.style.width = (depth * 18) + "px";
     row.appendChild(guide);
 
-    if (!isGhost && !isStruck && hasKids) {
+    if (!isGhost && hasKids) {
       var twist = document.createElement("button");
       twist.type = "button";
       twist.className = "twist";
@@ -787,7 +760,7 @@
       row.appendChild(mk);
     }
 
-    if (!isGhost && !isStruck) {
+    if (!isGhost) {
       var ic = document.createElement("span");
       ic.className = "icon " + (isFile ? "file" : "folder");
       ic.innerHTML = isFile ? SVG.file : SVG.folder;
@@ -818,7 +791,7 @@
 
     row.appendChild(label);
 
-    if (!hasKids || isGhost || isStruck) return row;
+    if (!hasKids || isGhost) return row;
 
     var wrap = document.createElement("div");
     wrap.appendChild(row);
