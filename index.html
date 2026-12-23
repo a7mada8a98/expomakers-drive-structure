@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Expomakers Drive — Folder Structure</title>
+<style>
+  :root{
+    --bg:#f6f5f2;
+    --pane:#ffffff;
+    --ink:#1a1c20;
+    --muted:#74797f;
+    --line:#e3e1db;
+    --guide:#eae8e2;
+    --hover:#f5f4f0;
+    --folder:#b07d3a;
+    --file:#9aa0a8;
+    --accent:#2f5d50;
+    --dot-left:#c2bcae;
+    --dot-right:#2f5d50;
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,"Helvetica Neue",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+  .page{
+    height:100%;
+    display:flex;
+    flex-direction:column;
+    padding:20px 20px 0;
+    max-width:1720px;
+    margin:0 auto;
+  }
+  header.top{
+    flex:0 0 auto;
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:16px;
+    padding:0 4px 16px;
+  }
+  header.top h1{
+    font-size:19px;
+    font-weight:600;
+    letter-spacing:-0.01em;
+    margin:0;
+  }
+  header.top .meta{
+    font-size:12.5px;
+    color:var(--muted);
+    letter-spacing:0.01em;
+  }
+  .panes{
+    flex:1 1 auto;
+    min-height:0;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:18px;
+    padding-bottom:20px;
+  }
+  .pane{
+    background:var(--pane);
+    border:1px solid var(--line);
+    border-radius:12px;
+    min-height:0;
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+    box-shadow:0 1px 2px rgba(26,28,32,.04);
+  }
+  .pane-head{
+    flex:0 0 auto;
+    position:sticky;
+    top:0;
+    z-index:5;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:14px 18px;
+    background:rgba(255,255,255,.94);
+    -webkit-backdrop-filter:saturate(180%) blur(8px);
+    backdrop-filter:saturate(180%) blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  .pane-head .dot{
+    width:7px;height:7px;border-radius:50%;flex:0 0 auto;
+  }
+  .pane.left .dot{background:var(--dot-left);}
+  .pane.right .dot{background:var(--dot-right);}
+  .pane-head h2{
+    font-size:12px;
+    font-weight:650;
+    letter-spacing:.09em;
+    text-transform:uppercase;
+    margin:0;
+    white-space:nowrap;
+  }
+  .pane-head .count{
+    font-size:12px;
+    color:var(--muted);
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .pane-head .tools{
+    margin-left:auto;
+    display:flex;
+    gap:6px;
+    flex:0 0 auto;
+  }
+  .pane-head button{
+    font:inherit;
+    font-size:11.5px;
+    color:var(--muted);
+    background:#fbfaf8;
+    border:1px solid var(--line);
+    border-radius:6px;
+    padding:4px 9px;
+    cursor:pointer;
+    line-height:1.2;
+  }
+  .pane-head button:hover{background:#f2f1ec;color:var(--ink);}
+  .tree{
+    flex:1 1 auto;
+    min-height:0;
+    overflow-y:auto;
+    overflow-x:hidden;
+    padding:10px 12px 28px;
+    scrollbar-width:thin;
+    scrollbar-color:#cfcbc2 transparent;
+  }
+  .tree::-webkit-scrollbar{width:10px;}
+  .tree::-webkit-scrollbar-thumb{background:#d8d4cb;border-radius:6px;border:3px solid #fff;}
+  .kids.closed{display:none;}
+  .row{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    padding:3px 8px 3px 0;
+    border-radius:6px;
+    min-height:30px;
+    font-size:14px;
+    line-height:1.45;
+  }
+  .row:hover{background:var(--hover);}
+  .guide{
+    flex:0 0 auto;
+    align-self:stretch;
+    min-height:26px;
+    background-image:repeating-linear-gradient(90deg,transparent 0 17px,var(--guide) 17px 18px);
+  }
+  .twist{
+    flex:0 0 auto;
+    width:18px;height:18px;
+    display:flex;align-items:center;justify-content:center;
+    border:0;background:none;padding:0;margin:0;
+    color:#a8a49a;cursor:pointer;border-radius:4px;
+  }
+  .twist:hover{color:var(--ink);background:#eceae4;}
+  .twist svg{width:11px;height:11px;transition:transform .16s ease;}
+  .row.open > .twist svg{transform:rotate(90deg);}
+  .twist-spacer{flex:0 0 auto;width:18px;height:18px;}
+  .icon{flex:0 0 auto;width:17px;height:17px;display:flex;align-items:center;justify-content:center;}
+  .icon svg{width:17px;height:17px;display:block;}
+  .icon.folder svg{color:var(--folder);}
+  .icon.file svg{color:var(--file);}
+  .name{
+    overflow-wrap:anywhere;
+    word-break:break-word;
+    padding:1px 0;
+  }
+  .tag{
+    flex:0 0 auto;
+    font-size:11px;
+    color:var(--muted);
+    background:#f2f1ec;
+    border-radius:999px;
+    padding:1px 7px;
+    letter-spacing:.01em;
+    white-space:nowrap;
+  }
+  .row.ghost{
+    color:var(--muted);
+    font-size:12.5px;
+    font-style:italic;
+    min-height:24px;
+  }
+  .row.ghost .name{opacity:.9;}
+  .row.ghost:hover{background:transparent;}
+  .row.root .name{font-weight:600;}
+  @media (max-width:900px){
+    .page{height:auto;padding:16px 14px 0;display:block;}
+    header.top{flex-direction:column;gap:4px;padding-bottom:14px;}
+    .panes{display:block;padding-bottom:8px;}
+    .pane{max-height:76vh;margin-bottom:14px;}
+    .pane-head{position:sticky;top:0;flex-wrap:wrap;gap:8px 10px;padding:12px 14px;}
+    .pane-head .count{display:none;}
+    .pane-head button{padding:5px 8px;}
+    .tree{max-height:calc(76vh - 49px);padding:8px 8px 22px;}
+    .row{font-size:13.5px;}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="top">
+    <h1>Expomakers Drive — folder structure</h1>
+    <div class="meta">Current and proposed · as read on 21 December 2026</div>
+  </header>
+
+  <div class="panes">
+    <section class="pane left">
+      <div class="pane-head">
+        <span class="dot"></span>
+        <h2>Current structure</h2>
+        <span class="count">13 top-level folders · 295 folders · 759 files</span>
+        <span class="tools">
+          <button type="button" data-act="expand">Expand all</button>
+          <button type="button" data-act="collapse">Collapse all</button>
+        </span>
+      </div>
+      <div class="tree" id="tree-left" role="tree" aria-label="Current structure"></div>
+    </section>
+
+    <section class="pane right">
+      <div class="pane-head">
+        <span class="dot"></span>
+        <h2>Proposed structure</h2>
+        <span class="count">Country, concept, stage</span>
+        <span class="tools">
+          <button type="button" data-act="expand">Expand all</button>
+          <button type="button" data-act="collapse">Collapse all</button>
+        </span>
+      </div>
+      <div class="tree" id="tree-right" role="tree" aria-label="Proposed structure"></div>
+    </section>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var F = function (n, c, t) { return { n: n, c: c || [], t: t || "" }; };
+  var G = function (n) { return { k: "g", n: n }; };
+  var FILE = function (n) { return { k: "f", n: n }; };
+
+  /* ---------- current structure ---------- */
+  var current = F("Expomakers", [
+
+    F("000-Management", [
+      F("00-01-Task List"),
+      F("00-02-Head Letter"),
+      F("00-03-Cover Page", [], "empty"),
+      F("00-04-Expo Introduction"),
+      F("00-05-Logos")
+    ]),
+
+    F("001-Mexico", [
+      F("001-01-Mexico Concept 1 (The Dancing Eagle)", [
+        F("001-01-01 - Concept Board"),
+        F("001-01-02 - Zoning and Plans"),
+        F("001-01-03 - Exterior Renders"),
+        F("001-01-04 - Interior Shots"),
+        F("001-01-05 - Post Production", [
+          F("Interior Vids", [ F("numed") ])
+        ]),
+        F("001-01-06 - Video"),
+        F("001-01-07 - Final Post Production", [], "empty"),
+        F("Drafts", [
+          F("Draft 1", [
+            F("Concept Board"),
+            F("Renders", [ G("more folders inside") ]),
+            F("Video", [], "empty")
+          ]),
+          F("Draft 2", [
+            F("Concept Board"),
+            F("Renders", [ G("more folders inside") ])
+          ])
+        ])
+      ]),
+      F("001-02-Mexico Concept 2 (Resiliencia)", [
+        F("001-02-01 - Concept Board"),
+        F("001-02-02 - Zoning and Plans"),
+        F("001-02-03 - Exterior Renders"),
+        F("001-02-04 - Interior Shots"),
+        F("001-02-05 - Post Production", [
+          F("FINAL - Reviewed People and Entrances", [
+            F("Exterior Update - Burgundy Granite, Fountains and Signage", [ G("more folders inside") ]),
+            F("Interior Update - Glass Enclosure and Square Patterns")
+          ]),
+          F("Realistic Renders - 04 Nov 2026")
+        ]),
+        F("001-02-06 - Video", [], "empty"),
+        F("001-02-07 - Final Post Production", [], "empty"),
+        F("Drafts")
+      ]),
+      F("001-03-Mexico Concept 3 (Entre Alas)", [
+        F("001-03-01 - Concept Board", [ F("New", [], "empty") ]),
+        F("001-03-02 - Zoning and Plans"),
+        F("001-03-03 - Exterior Renders", [ F("Exterior Morning Shots") ]),
+        F("001-03-04 - Interior Shots", [
+          F("Interior Morning Shots"),
+          F("Interior Night Shots"),
+          F("Interior_Final_Landscape_Day_Night"),
+          F("new", [ F("Day"), F("Night") ])
+        ]),
+        F("001-03-05 - Post Production", [
+          F("Enlarged Pavilion - Mexican Landscape - 5 Exterior Shots", [
+            F("FINAL - 7 Shots with Mexican Flags")
+          ])
+        ]),
+        F("001-03-06 - Video", [], "empty"),
+        F("001-03-07 - Final Post Production", [], "empty")
+      ]),
+      F("001-04-Mexico Concept 4 (The Living Pavilion)", [
+        F("001-04-01 - Concept Board"),
+        F("001-04-02 - Zoning and Plans"),
+        F("001-04-03 - Exterior Renders"),
+        F("001-04-04 - Interior Shots"),
+        F("001-04-05 - Post Production", [
+          F("Exterior Shots"),
+          F("Interior Shots")
+        ]),
+        F("001-04-06 - Video", [ F("Drafts") ]),
+        F("001-04-07 - Final Post Production", [], "empty"),
+        F("Drafts", [], "empty")
+      ]),
+      F("001-05-Mexico Concept 5 (Between Two Horizons)", [
+        F("001-05-01- Concept Board"),
+        F("001-05-02 - Zoning and Plans"),
+        F("001-05-03 - Exterior Renders"),
+        F("001-05-04 - Interior Shots"),
+        F("001-05-05 - Post Production", [ F("numed") ]),
+        F("001-05-06 - Video", [], "empty"),
+        F("001-05-07 - Final Post Production", [], "empty"),
+        F("Drafts", [], "empty")
+      ]),
+      F("All Mexico video", [ F("final compressed") ]),
+      F("DRAFTS", [
+        F("Concept 1 (Resiliencia)", [
+          F("Concept Board"),
+          F("Drafts", [], "empty"),
+          F("Renders", [ F("Exterior Shots"), F("Interior Shots") ]),
+          F("Video")
+        ]),
+        F("Concept 2 (Entre Alas)", [
+          F("Concept Board"),
+          F("Drafts"),
+          F("Renders", [
+            F("Exterior Morning Shots"),
+            F("Interior Morning Shots"),
+            F("Interior Night Shots")
+          ]),
+          F("Video", [], "empty")
+        ]),
+        F("Concept 4 (The Living Pavilion)", [
+          F("Concept Board"),
+          F("Renders", [ F("Exterior Shots"), F("Interior Shots") ])
+        ]),
+        F("Concept 5 ( between two horizons )", [
+          F("Concept board"),
+          F("Renders", [ F("Outdoor") ]),
+          F("Video", [], "empty")
+        ]),
+        F("Introduction", [], "empty"),
+        F("Planting Palette", [], "empty")
+      ]),
+      F("TUNISIA — Between Two Horizons", [
+        F("Tunisia — Jasmine Exterior v2")
+      ])
+    ]),
+
+    F("002-Bahrain", [
+      F("002-01-Bahrain Concept 1(Between Two Horizons)", [
+        F("002-01-01 - Concept Board"),
+        F("002-01-02 - Zoning and Plans"),
+        F("002-01-03 - Exterior Renders"),
+        F("002-01-04 - Interior Shots"),
+        F("002-01-05 - Post Production", [], "empty"),
+        F("002-01-06 - Video", [], "empty"),
+        F("002-01-07 - Final Post Production", [], "empty"),
+        F("Drafts", [], "empty")
+      ]),
+      F("002-02-Bahrain Concept 2(The Agave )", [
+        F("002-02-01 - Concept Board", [], "empty"),
+        F("002-02-02 - Zoning and Plans", [], "empty"),
+        F("002-02-03 - Exterior Renders"),
+        F("002-02-04 - Interior Shots"),
+        F("002-02-05 - Post Production", [], "empty"),
+        F("002-02-06 - Video", [], "empty"),
+        F("002-02-07 - Final Post Production", [], "empty"),
+        F("Drafts", [], "empty")
+      ]),
+      F("002-03-Bahrain Concept 3", [ G("8 stage folders, all empty") ]),
+      F("Bahrain vids"),
+      F("The pearl", [], "empty")
+    ]),
+
+    F("003-Sweden", [
+      F("003-01-Sweden Concept 1 (Samklang)", [
+        F("003-01-01 - Concept Board"),
+        F("003-01-02 - Zoning and Plans"),
+        F("003-01-03 - Exterior Renders"),
+        F("003-01-04 - Interior Shots"),
+        F("003-01-05 - Post Production", [], "empty"),
+        F("003-01-06 - Video", [], "empty"),
+        F("003-01-07 - Final Post Production", [], "empty"),
+        F("Drafts", [
+          F("Sweden", [ F("Concept 1", [ G("more folders inside") ]) ])
+        ])
+      ]),
+      F("003-02-Sweden Concept 2 ( Between Two Horizons)", [
+        F("003-02-01- Concept Board", [], "empty"),
+        F("003-02-02 - Zoning and Plans"),
+        F("003-02-03 - Exterior Renders", [], "empty"),
+        F("003-02-04 - Interior Shots"),
+        F("003-02-05 - Post Production", [], "empty"),
+        F("003-02-06 - Video", [], "empty"),
+        F("003-02-07 - Final Post Production", [], "empty"),
+        F("Drafts", [], "empty")
+      ]),
+      F("003-03-Sweden Concept 3 (The Living Future)", [
+        F("003-03-01- Concept Board"),
+        F("003-03-02 - Zoning and Plans")
+      ]),
+      F("The open ground", [
+        F("003-04-01 - Concept Board"),
+        F("003-04-02 - Zoning and Plans"),
+        F("003-04-03 - Exterior Renders"),
+        F("003-04-04 - Interior Shots", [
+          F("draft 1 - Clear Natural Colours", [
+            F("Draft - Superseded Ceiling and Capital Studies"),
+            F("The Open Ground - Coordinated Buildable Interior Revision")
+          ])
+        ]),
+        F("003-04-05 - Post Production", [], "empty"),
+        F("003-04-06 - Video", [], "empty"),
+        F("003-04-07 - Final Post Production", [], "empty"),
+        F("draft 1"),
+        F("Drafts")
+      ])
+    ]),
+
+    F("004-Kuwait", [
+      F("004-01-Kuwait Concept ( between two horizons )", [
+        F("004-01-01 - Concept Board", [], "empty"),
+        F("004-01-02 - Zoning and Plans"),
+        F("004-01-03 - Exterior Renders", [], "empty"),
+        F("004-01-04 - Interior Shots"),
+        F("004-01-05 - Post Production", [], "empty"),
+        F("004-01-06 - Video", [], "empty"),
+        F("004-01-07 - Final Post Production", [], "empty"),
+        F("Drafts", [], "empty")
+      ]),
+      F("004-02-Kuwait Concept 2( the agave)", [ G("8 stage folders, all empty") ]),
+      F("004-03-Kuwait Concept 3", [
+        F("004-03-01 - Concept Board"),
+        F("004-03-02 - Zoning and Plans"),
+        F("004-03-03 - Exterior Renders"),
+        F("004-03-04 - Interior Shots"),
+        F("004-03-05 - Post Production", [], "empty"),
+        F("004-03-06 - Video", [], "empty"),
+        F("004-03-07 - Final Post Production", [], "empty"),
+        F("Drafts", [], "empty")
+      ]),
+      F("004-04-Kuwait Concept 4", [
+        F("004-04-01 - Concept Board", [ F("Draft") ]),
+        F("004-04-02 - Zoning and Plans"),
+        F("004-04-03 - Exterior Renders", [ F("Draft") ]),
+        F("004-04-04 - Interior Shots")
+      ]),
+      F("DRAFTS", [], "empty")
+    ]),
+
+    F("005-Oman", [
+      F("005-01-Oman Concept ( between two horizons )", [
+        F("005-01-01 - Concept Board", [], "empty"),
+        F("005-01-02 - Zoning and Plans"),
+        F("005-01-03 - Exterior Renders", [], "empty"),
+        F("005-01-04 - Interior Shots"),
+        F("005-01-05 - Post Production", [], "empty"),
+        F("005-01-06 - Video", [], "empty"),
+        F("005-01-07 - Final Post Production", [], "empty"),
+        F("Drafts", [], "empty")
+      ]),
+      F("005-02-Oman Concept 2", [ G("8 stage folders, all empty") ]),
+      F("005-03-Oman Concept 3", [ G("8 stage folders, all empty") ]),
+      F("005-04-Oman Concept 4", [
+        F("005-04-02-Zoning and Plans"),
+        F("005-04-03 - Exterior Renders"),
+        F("005-04-04-Interior Shots"),
+        F("البحرين", [
+          F("Concept Board"),
+          F("Exterior"),
+          F("Interior"),
+          F("Plans")
+        ]),
+        F("قطر", [
+          F("Concept Board and Generation"),
+          F("Exterior"),
+          F("Interior"),
+          F("Plans")
+        ])
+      ]),
+      F("All videos"),
+      F("DRAFTS", [], "empty"),
+      F("Final Compressed", [ F("v2") ])
+    ]),
+
+    F("006-Finland", [
+      F("006-01-Finland Concept 1", [
+        F("006-01-01 - Concept Board"),
+        F("006-01-02 - Zoning and Plans"),
+        F("006-01-03 - Exterior Renders", [ F("Drafts") ]),
+        F("006-01-04 - Interior Shots")
+      ])
+    ]),
+
+    F("007-Austria", [
+      F("007-01-Austria Concept 1", [
+        F("007-01-01 - Concept Board"),
+        F("007-01-02 - Zoning and Plans"),
+        F("007-01-03 - Exterior Renders"),
+        F("007-01-04 - Interior Shots")
+      ])
+    ]),
+
+    F("Brochures", [], "9 PDFs"),
+
+    F("Gas Egypt", [ F("new vid") ]),
+
+    F("JORDAN — MULTAQA — Updated Remix V01"),
+
+    F("MOROCCO — Concept 4 — الفناء المنسوج", [
+      F("01_Concept_and_Identity"),
+      F("02_Exterior_Renders"),
+      F("03_Interior_Design"),
+      F("04_Zoning_and_Plans"),
+      F("05_Materials_and_Patterns"),
+      F("R02 — الفناء والحرفة والأرض — النسخة الحالية")
+    ]),
+
+    F("Qatar - Falcon Wing", [
+      F("01 - Exterior"),
+      F("02 - Interior")
+    ])
+
+  ]);
+
+  /* ---------- proposed structure ---------- */
+  var STAGES = [
+    "01 Concept Board",
+    "02 Zoning and Plans",
+    "03 Exterior Renders",
+    "04 Interior Shots",
+    "05 Post Production",
+    "06 Video",
+    "07 Final Post Production"
+  ];
+  var stages = function () { return STAGES.map(function (s) { return F(s); }); };
+  var concept = function (n, open) {
+    var c = F(n, stages());
+    if (open) c.o = true;
+    return c;
+  };
+
+  var proposed = F("Expomakers", [
+
+    F("000-Management", [
+      F("00-01-Task List"),
+      F("00-02-Head Letter"),
+      F("00-03-Cover Page"),
+      F("00-04-Expo Introduction"),
+      F("00-05-Logos")
+    ]),
+
+    F("001-Mexico", [
+      concept("001-01-Mexico Concept 1 (The Dancing Eagle)", true),
+      concept("001-02-Mexico Concept 2 (Resiliencia)"),
+      concept("001-03-Mexico Concept 3 (Entre Alas)"),
+      concept("001-04-Mexico Concept 4 (The Living Pavilion)"),
+      concept("001-05-Mexico Concept 5 (Between Two Horizons)")
+    ]),
+
+    F("002-Bahrain", [
+      concept("002-01-Bahrain Concept 1 (Between Two Horizons)"),
+      concept("002-02-Bahrain Concept 2 (The Agave)"),
+      concept("002-04-Bahrain Concept 4 (The Continuum - Where Two Waters Meet)")
+    ]),
+
+    F("003-Sweden", [
+      concept("003-01-Sweden Concept 1 (Samklang)"),
+      concept("003-02-Sweden Concept 2 (Between Two Horizons)"),
+      concept("003-03-Sweden Concept 3 (The Living Future)"),
+      concept("003-04-Sweden Concept 4 (The Open Ground)")
+    ]),
+
+    F("004-Kuwait", [
+      concept("004-01-Kuwait Concept 1 (Between Two Horizons)"),
+      concept("004-02-Kuwait Concept 2 (The Agave)"),
+      concept("004-03-Kuwait Concept 3"),
+      concept("004-04-Kuwait Concept 4")
+    ]),
+
+    F("005-Oman", [
+      concept("005-01-Oman Concept 1 (Between Two Horizons)"),
+      concept("005-04-Oman Concept 4")
+    ]),
+
+    F("006-Finland", [
+      concept("006-01-Finland Concept 1")
+    ]),
+
+    F("007-Austria", [
+      concept("007-01-Austria Concept 1")
+    ]),
+
+    F("008-Morocco", [
+      concept("008-04-Morocco Concept 4 (الفناء المنسوج)")
+    ]),
+
+    F("009-Qatar", [
+      concept("009-01-Qatar Concept 1 (The Falcon Wing)"),
+      concept("009-02-Qatar Concept 2 (The Continuum)")
+    ]),
+
+    F("010-Jordan", [
+      concept("010-01-Jordan Concept 1 (Multaqa)")
+    ]),
+
+    F("011-Tunisia", [
+      concept("011-01-Tunisia Concept 1 (Between Two Horizons)")
+    ]),
+
+    F("Gas Egypt", [
+      F("Videos", [ FILE("finalo.mp4") ], "3 videos")
+    ], "separate project"),
+
+    F("Brochures", [], "9 PDFs")
+
+  ]);
+
+  /* ---------- rendering ---------- */
+  var SVG = {
+    folder: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.6 7.3c0-1.35 1.1-2.45 2.45-2.45h4.2c.72 0 1.4.3 1.9.83l.75.8c.23.24.55.38.88.38h6.07c1.35 0 2.45 1.1 2.45 2.45v8.4c0 1.35-1.1 2.45-2.45 2.45H5.05A2.45 2.45 0 0 1 2.6 17.7z" fill="currentColor"/></svg>',
+    file: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.4 2.6h7.1l4.9 4.9v13a1 1 0 0 1-1 1H6.4a1 1 0 0 1-1-1V3.6a1 1 0 0 1 1-1z" fill="currentColor" opacity=".85"/><path d="M13.2 2.9v4.1c0 .6.5 1.1 1.1 1.1h4z" fill="#fff" opacity=".55"/></svg>',
+    chevron: '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2.2 8.2 6 4 9.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+  };
+
+  function render(node, depth, openDepth) {
+    var isGhost = node.k === "g";
+    var isFile = node.k === "f";
+    var kids = node.c || [];
+    var hasKids = kids.length > 0;
+
+    var row = document.createElement("div");
+    row.className = "row" + (isGhost ? " ghost" : "") + (depth === 0 ? " root" : "");
+
+    var guide = document.createElement("span");
+    guide.className = "guide";
+    guide.style.width = (depth * 18) + "px";
+    row.appendChild(guide);
+
+    if (!isGhost && hasKids) {
+      var twist = document.createElement("button");
+      twist.type = "button";
+      twist.className = "twist";
+      twist.setAttribute("aria-label", "Toggle");
+      twist.innerHTML = SVG.chevron;
+      row.appendChild(twist);
+    } else {
+      var sp = document.createElement("span");
+      sp.className = "twist-spacer";
+      row.appendChild(sp);
+    }
+
+    if (!isGhost) {
+      var ic = document.createElement("span");
+      ic.className = "icon " + (isFile ? "file" : "folder");
+      ic.innerHTML = isFile ? SVG.file : SVG.folder;
+      row.appendChild(ic);
+    }
+
+    var name = document.createElement("span");
+    name.className = "name";
+    name.textContent = node.n;
+    row.appendChild(name);
+
+    if (node.t) {
+      var tag = document.createElement("span");
+      tag.className = "tag";
+      tag.textContent = node.t;
+      row.appendChild(tag);
+    }
+
+    if (!hasKids || isGhost) return row;
+
+    var wrap = document.createElement("div");
+    wrap.appendChild(row);
+
+    var box = document.createElement("div");
+    box.className = "kids";
+    kids.forEach(function (child) {
+      box.appendChild(render(child, depth + 1, openDepth));
+    });
+    wrap.appendChild(box);
+
+    var open = depth < openDepth || node.o === true;
+    row.classList.toggle("open", open);
+    row.setAttribute("aria-expanded", open ? "true" : "false");
+    if (!open) box.classList.add("closed");
+
+    row.addEventListener("click", function (e) {
+      e.preventDefault();
+      var nowOpen = box.classList.toggle("closed") === false;
+      row.classList.toggle("open", nowOpen);
+      row.setAttribute("aria-expanded", nowOpen ? "true" : "false");
+    });
+
+    return wrap;
+  }
+
+  function build(treeEl, data, openDepth) {
+    treeEl.innerHTML = "";
+    treeEl.appendChild(render(data, 0, openDepth));
+  }
+
+  function setAll(treeEl, open) {
+    var boxes = treeEl.querySelectorAll(".kids");
+    for (var i = 0; i < boxes.length; i++) {
+      boxes[i].classList.toggle("closed", !open);
+    }
+    var rows = treeEl.querySelectorAll(".row");
+    for (var j = 0; j < rows.length; j++) {
+      if (rows[j].querySelector(".twist")) {
+        rows[j].classList.toggle("open", open);
+        rows[j].setAttribute("aria-expanded", open ? "true" : "false");
+      }
+    }
+  }
+
+  var leftTree = document.getElementById("tree-left");
+  var rightTree = document.getElementById("tree-right");
+  build(leftTree, current, 3);
+  build(rightTree, proposed, 2);
+
+  document.querySelectorAll(".pane").forEach(function (pane) {
+    var tree = pane.querySelector(".tree");
+    pane.querySelectorAll("button[data-act]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        setAll(tree, btn.getAttribute("data-act") === "expand");
+      });
+    });
+  });
+})();
+</script>
+</body>
+</html>
